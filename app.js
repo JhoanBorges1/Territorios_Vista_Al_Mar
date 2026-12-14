@@ -638,7 +638,7 @@ function updateUndoUI() {
 function toggleLectura() { if (_bloqueadoLector()) return; lectura = !lectura; try { localStorage.setItem('vdm_lock', lectura ? '1' : '0'); } catch (e) {} refrescarTabla(); mostrarToast(lectura ? 'Modo lectura: edición bloqueada' : 'Edición habilitada'); }
 document.addEventListener('keydown', e => {
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
-    if (e.key === 'Escape') { if (window._dlgCancel) { window._dlgCancel(); return; } document.querySelectorAll('.modal').forEach(m => { if (m.style.display === 'flex') m.style.display = 'none'; }); cerrarMenu(); return; }
+    if (e.key === 'Escape') { if (window._dlgCancel) { window._dlgCancel(); return; } document.querySelectorAll('.modal').forEach(m => { if (m.style.display === 'flex') closeModal(m.id); }); cerrarMenu(); return; }
     if (mod && !e.shiftKey && k === 'f') { e.preventDefault(); abrirBuscador(); return; }
     if (mod && !e.shiftKey && k === 's') { e.preventDefault(); guardarEnHistorial(); return; }
     const esUndo = mod && !e.shiftKey && k === 'z';
@@ -763,7 +763,7 @@ function asignarConductor(ci, wa) { if (_bloqueadoLector()) return;
 }
 
 // === EXTENSIONES ===
-let filtroAg = { c: '', t: '', q: '' }, bloquesCerrados = new Set(), ausTmp = [], extraTmp = [];
+let filtroAg = { c: '', t: '', q: '', d: '' }, bloquesCerrados = new Set(), ausTmp = [], extraTmp = [];
 let excepciones = {}, filtroCond = 'todos', config = defConfig(), undoStack = [], redoStack = [], lectura = false, selCtx = null;
 const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const DIAS = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
@@ -1077,8 +1077,9 @@ function _generarNuevaAgenda() {
 // --- Tabla ---
 // === MÓDULO 6: RENDERIZADO, FILTROS Y EXPORTACIÓN ===
 function refrescarTabla() { const R = agendasMaestras[agendaKey()]; if (R) renderAgenda(R, nombreMesSel()); }
+function refrescarVista() { const R = agendasMaestras[agendaKey()]; if (R) renderAgenda(R, nombreMesSel(), true); }
 function refrescarDerivados() { exhRefrescarChoques(); renderEstadisticas(); renderContactos(); renderListaTerritorios(); renderHoy(); actualizarBadge(); updateUndoUI(); actualizarEstadoHistorial(); }
-function renderAgenda(datos, nombreMes) {
+function renderAgenda(datos, nombreMes, soloVista) {
     document.getElementById('fechaActualDisplay').innerText = `${nombreMes} ${anioSel()}`;
     const cuerpo = document.getElementById('tablaCuerpoAgenda'); if (!cuerpo) return;
     const CE = lectura ? 'false' : 'true';
@@ -1100,7 +1101,7 @@ function renderAgenda(datos, nombreMes) {
         ultimoDia = f.diaMes;
     });
     cuerpo.innerHTML = html || `<tr><td colspan="8" class="hint" style="text-align:center;padding:18px">Ningún turno coincide con la búsqueda o el filtro.</td></tr>`;
-    validarTabla(); refrescarDerivados();
+    validarTabla(); if (soloVista) exhRefrescarChoques(); else refrescarDerivados();
 }
 function validarTabla() {
     const k = agendaKey(), R = agendasMaestras[k] || [], ll = {}, kh = f => f.diaMes + '|' + f.hora + '|', cc = {};
@@ -1139,6 +1140,7 @@ const claveTerrFila = f => { const n = numTerr(f); return n != null ? n : 'T:' +
 function textoFila(f) { return norm(`${DIAS_LARGOS[f.diaSemana] || ''} ${f.diaSemana} ${f.diaMes} ${f.hora} ${f.conductor} ${f.territorio} ${f.lugar} ${f.grupos}`); }
 function coincideFiltro(f) {
     const hayQ = !!norm(filtroAg.q || '').trim();
+    if (filtroAg.d && !enPeriodo(isoFila(agendaKey(), f), filtroAg.d)) return false;
     if (!filtroAg.c && !filtroAg.t && !hayQ) return true;
     if (f.evento) return false;
     const ws = norm(filtroAg.q || '').trim().split(/\s+/).filter(Boolean);
@@ -1160,15 +1162,42 @@ function poblarFiltrosAgenda(datos) {
     actualizarBusquedaAgendaUI(datos);
 }
 // Barra de búsqueda: siempre visible en la Agenda. Filtra solo la vista; los datos guardados no se modifican.
+const PERIODOS = { hoy: [0, 0], man: [1, 1], sem: [0, 6] };
+function enPeriodo(iso, p, base = new Date()) {
+    const dia = n => { const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+    const [a, b] = PERIODOS[p]; return iso >= dia(a) && iso <= dia(b);
+}
+function pintarFiltrosRapidos(datos) {
+    const ref = document.getElementById('filtroBusqBox'); if (!ref) return;
+    let box = document.getElementById('filtrosRapidos');
+    if (!box) {
+        box = document.createElement('div'); box.id = 'filtrosRapidos'; box.className = 'filter-chips';
+        box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Filtros rápidos de la agenda');
+        box.addEventListener('click', e => {
+            const b = e.target.closest('button[data-f]'); if (!b) return;
+            const v = b.dataset.f;
+            if (v === '__sin') filtroAg.c = filtroAg.c === '__sin' ? '' : '__sin'; else filtroAg.d = v;
+            const sc = document.getElementById('filtroConductor'); if (sc) sc.value = filtroAg.c;
+            refrescarVista();
+            const nuevo = box.querySelector(`[data-f="${v}"]`); if (nuevo) nuevo.focus();
+        });
+        ref.parentNode.insertBefore(box, ref);
+    }
+    const pend = (datos || []).filter(f => !f.evento && esVacio(f.conductor, 'Sin Asignar')).length;
+    const chip = (v, t, on) => `<button type="button" class="chip-button${on ? ' active' : ''}" data-f="${v}" aria-pressed="${on}">${t}</button>`;
+    box.innerHTML = [['', 'Todo el mes'], ['hoy', 'Hoy'], ['man', 'Mañana'], ['sem', '7 días']].map(([v, t]) => chip(v, t, (filtroAg.d || '') === v)).join('') + chip('__sin', `Sin conductor (${pend})`, filtroAg.c === '__sin');
+}
 function actualizarBusquedaAgendaUI(datos) {
     const box = document.getElementById('filtroBusqBox'); if (!box) return;
     box.classList.remove('hidden');
     const inp = document.getElementById('filtroBusqueda');
     if (inp && inp.value !== (filtroAg.q || '')) inp.value = filtroAg.q || '';
-    const q = (filtroAg.q || '').trim(), hayFiltro = !!(filtroAg.c || filtroAg.t);
+    const q = (filtroAg.q || '').trim(), hayFiltro = !!(filtroAg.c || filtroAg.t || filtroAg.d);
+    pintarFiltrosRapidos(datos);
     const total = (datos || []).filter(f => !f.evento).length;
     const n = (datos || []).filter(f => !f.evento && coincideFiltro(f)).length;
     const partes = [];
+    if (filtroAg.d) partes.push({ hoy: 'hoy', man: 'mañana', sem: 'próximos 7 días' }[filtroAg.d]);
     if (filtroAg.c) partes.push(filtroAg.c === '__sin' ? 'turnos sin conductor' : 'conductor: ' + filtroAg.c);
     if (filtroAg.t) { const o = document.getElementById('filtroTerritorio'); partes.push(filtroAg.t === '__sin' ? 'turnos sin territorio' : 'territorio: ' + (o && o.selectedOptions[0] ? o.selectedOptions[0].text : filtroAg.t)); }
     if (q) partes.push('búsqueda: "' + q + '"');
@@ -1176,13 +1205,13 @@ function actualizarBusquedaAgendaUI(datos) {
     const cl = document.getElementById('filtroBusqClear'); if (cl) cl.classList.toggle('hidden', !q);
     const lt = document.getElementById('filtroBusqLimpiarTodo'); if (lt) lt.classList.toggle('hidden', !(hayFiltro || q));
 }
-function limpiarBusquedaAgenda() { filtroAg.q = ''; const i = document.getElementById('filtroBusqueda'); if (i) { i.value = ''; i.focus(); } refrescarTabla(); }
-function aplicarBusquedaAgenda(v) { filtroAg.q = v; refrescarTabla(); }
+function limpiarBusquedaAgenda() { filtroAg.q = ''; const i = document.getElementById('filtroBusqueda'); if (i) { i.value = ''; i.focus(); } refrescarVista(); }
+function aplicarBusquedaAgenda(v) { filtroAg.q = v; refrescarVista(); }
 function aplicarFiltrosAgenda() {
     const c = document.getElementById('filtroConductor').value, t = document.getElementById('filtroTerritorio').value;
-    filtroAg = { c, t, q: filtroAg.q || '' }; refrescarTabla();
+    filtroAg = { c, t, q: filtroAg.q || '', d: filtroAg.d || '' }; refrescarVista();
 }
-function limpiarFiltrosAgenda() { if (!filtroAg.c && !filtroAg.t && !filtroAg.q) return; filtroAg = { c: '', t: '', q: '' }; refrescarTabla(); }
+function limpiarFiltrosAgenda() { if (!filtroAg.c && !filtroAg.t && !filtroAg.q && !filtroAg.d) return; filtroAg = { c: '', t: '', q: '', d: '' }; refrescarTabla(); }
 // === Parte 2: estado del borrador frente al historial ===
 const firmaAgenda = R => (R || []).map(f => [f.diaMes, f.hora, f.evento ? 'E:' + f.motivo : '', f.conductor, f.territorio, f.lugar, f.grupos, f.fijado ? 1 : 0].join('|')).join('\n');
 function actualizarEstadoHistorial() {
@@ -1717,8 +1746,27 @@ function toggleVisibility(id) {
     el.classList.toggle('hidden');
 }
 
-function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-function closeModal(id) { flushDeb(); document.getElementById(id).style.display = 'none'; }
+function openModal(id) {
+    const m = document.getElementById(id);
+    if (m.style.display !== 'flex') m._previo = document.activeElement;
+    m.style.display = 'flex';
+    const c = m.querySelector('.modal-content'); if (c && !c.contains(document.activeElement)) c.focus({ preventScroll: true });
+}
+function closeModal(id) {
+    flushDeb();
+    const m = document.getElementById(id), abierta = m.style.display === 'flex', p = m._previo;
+    m.style.display = 'none'; m._previo = null;
+    if (abierta && p && p.isConnected) p.focus({ preventScroll: true });
+}
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const z = m => Number(getComputedStyle(m).zIndex) || 0;
+    const m = [...document.querySelectorAll('.modal')].filter(x => x.style.display === 'flex').sort((a, b) => z(a) - z(b)).pop(); if (!m) return;
+    const f = [...m.querySelectorAll('button, input:not([type="hidden"]), select, textarea, summary, a[href]')].filter(x => !x.disabled && x.getClientRects().length); if (!f.length) return;
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+});
 
 // === CRUD CONDUCTORES ===
 function openModalConductor() { 
@@ -1973,9 +2021,11 @@ function rangosSemana(totalDias) {
 function rangosQuincena(total) {
     return [{ clave: 'q1', nombre: 'Quincena 1', desde: 1, hasta: Math.min(15, total) }, { clave: 'q2', nombre: 'Quincena 2', desde: 16, hasta: total }].filter(r => r.desde <= total);
 }
+// Un texto que empieza por = + - @ se abriría como fórmula en Excel: se antepone un apóstrofo
+function celdaCSV(v) { const t = sinDatosContacto(v ?? '').replace(/^\s*(?=[=+\-@].)/, "'"); return `"${t.replace(/"/g, '""')}"`; }
 function exportarCSV() {
     const R = agendasMaestras[agendaKey()]; if (!R || !R.length) return mostrarToast('Primero genera una agenda para este mes.', 'error');
-    const q = v => `"${sinDatosContacto(v ?? '').replace(/"/g, '""')}"`, rows = [['Día', 'Fecha', 'Hora', 'Conductor', 'Territorio', 'Lugar', 'Grupos']];
+    const q = celdaCSV, rows = [['Día', 'Fecha', 'Hora', 'Conductor', 'Territorio', 'Lugar', 'Grupos']];
     R.forEach(f => rows.push(f.evento ? [DIAS_LARGOS[f.diaSemana], f.diaMes, 'Todo el día', f.motivo, '', '', ''] : [DIAS_LARGOS[f.diaSemana], f.diaMes, f.hora, f.conductor, f.territorio, f.lugar, f.grupos]));
     const csv = '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n'), a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `Agenda-${pad(document.getElementById('mesAgenda').value)}-${anioSel()}.csv`; a.click();
@@ -2766,7 +2816,7 @@ function exhPDF() {
 }
 function exhCSV() {
     const key = exhKey(), F = exh.agendas[key] || []; if (!F.length) return mostrarToast('Primero genera la agenda del mes.', 'error');
-    const [a, m] = key.split('-').map(Number), q = v => `"${sinDatosContacto(v ?? '').replace(/"/g, '""')}"`, rows = [['Semana', 'Día', 'Fecha', 'Horario', 'Lugar', 'Participante 1', 'Participante 2', 'Participante 3']];
+    const [a, m] = key.split('-').map(Number), q = celdaCSV, rows = [['Semana', 'Día', 'Fecha', 'Horario', 'Lugar', 'Participante 1', 'Participante 2', 'Participante 3']];
     exhSemanasDe(key).forEach(w => w.idxs.forEach(i => { const f = F[i]; rows.push([exhEtiqueta(key, w.lun), DIAS_LARGOS[f.diaSemana], f.diaMes, f.hora, f.bloqueado ? (f.motivo || 'Predicación de grupos') : f.lugar, ...(f.bloqueado ? ['', '', ''] : f.parts)]); }));
     const csv = '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n'), l = document.createElement('a');
     l.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); l.download = `Exhibidores-${pad(m)}-${a}.csv`; l.click();

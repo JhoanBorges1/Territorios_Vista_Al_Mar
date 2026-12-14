@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Gestión de Territorios Vista Al Mar</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -23,7 +23,14 @@
     })();
 </script>
 
-    <link rel="stylesheet" href="./styles.css?v=2">
+<style>
+:where(h2.module-title){margin-top:0}
+:where(.form-block){border:1px solid var(--border-light);border-radius:12px;padding:16px 12px 0;margin:0 0 16px;min-width:0}
+:where(.form-block>legend){font-weight:700;padding:0 6px}
+.skip-link{position:absolute;left:8px;top:-100px;z-index:4000;background:#0b57d0;color:#fff;padding:10px 14px;border-radius:8px}
+.skip-link:focus{top:8px}
+</style>
+    <link rel="stylesheet" href="./styles.css?v=2026.12.14">
 <meta name="theme-color" content="#0b57d0">
 <link rel="icon" type="image/png" href="./icono.png">
 <link rel="apple-touch-icon" href="./icono.png">
@@ -67,38 +74,39 @@
 
 <!-- === CONTENIDO PRINCIPAL === -->
 <div id="app-content">
+    <a class="skip-link" href="#contenidoPrincipal">Saltar al contenido</a>
     <header>
         <div class="hdr-title"><h1 id="tituloApp">Gestión de Territorios Vista Al Mar</h1><div class="app-sub hidden" id="subtituloApp"></div></div>
-        <div style="display:flex;align-items:center;gap:4px">
+        <div class="hdr-actions" style="display:flex;align-items:center;gap:4px">
         <div id="syncStatus" class="sync-status hidden" data-estado="ok" role="status" aria-live="polite" title="Sincronizado"><span class="sync-ico" aria-hidden="true"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><path d="M9.5 15l2 2 4-4"/></svg></span><span class="sync-txt">Sincronizado</span><button type="button" class="sync-retry hidden" onclick="reintentarSync()" aria-label="Reintentar sincronización ahora">Reintentar</button></div>
-        <button type="button" class="menu-btn" aria-label="Buscar" onclick="abrirBuscador()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+        <button type="button" class="menu-btn" aria-label="Buscar" onclick="abrirBuscador()"><svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
         <div class="menu-wrap">
-            <button type="button" class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(event)">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <button type="button" class="menu-btn" id="menuBtn" aria-controls="menuDropdown" aria-label="Abrir menú" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(event)">
+                <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
             </button>
             <div class="menu-dropdown hidden" id="menuDropdown" role="menu">
                 <button type="button" class="menu-item" id="btnCambiarModo" role="menuitem" onclick="alternarModo()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
                     <span id="btnCambiarModoTxt">Predicación con Exhibidores</span>
                 </button>
                 <button type="button" class="menu-item" role="menuitem" onclick="abrirConfiguracion()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     Configuración
                 </button>
                 <button type="button" class="menu-item hidden" id="btnInstalarApp" role="menuitem" onclick="instalarPWA()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
                     Instalar aplicación
                 </button>
                 <button type="button" class="menu-item" role="menuitem" onclick="abrirCompartirQR()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v.01"/><path d="M14 20h3"/><path d="M20 17v4"/></svg>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v.01"/><path d="M14 20h3"/><path d="M20 17v4"/></svg>
                     Compartir QR
                 </button>
                 <button type="button" class="menu-item" role="menuitem" onclick="abrirAyuda()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     ¿Cómo usar?
                 </button>
                 <button type="button" class="menu-item danger" role="menuitem" onclick="cerrarSesion()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                     Cerrar sesión
                 </button>
             </div>
@@ -106,95 +114,95 @@
         </div>
     </header>
 
-    <nav class="tab-bar" id="tabBarGrupos">
-        <button class="tab-btn active" onclick="switchTab('tab-agenda')">Agenda<span id="badgeAgenda" class="tab-badge hidden"></span></button>
-        <button class="tab-btn" onclick="switchTab('tab-personal')">Conductores</button>
-        <button class="tab-btn" onclick="switchTab('tab-territorios')">Territorios</button>
-        <button class="tab-btn" onclick="switchTab('tab-resumen')">Resumen</button>
-        <button class="tab-btn" onclick="switchTab('tab-historial')">Actividad</button>
+    <nav class="tab-bar" id="tabBarGrupos" aria-label="Secciones de Grupos">
+        <button type="button" class="tab-btn active" onclick="switchTab('tab-agenda')">Agenda<span id="badgeAgenda" class="tab-badge hidden"></span></button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-personal')">Conductores</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-territorios')">Territorios</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-resumen')">Resumen</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-historial')">Actividad</button>
     </nav>
-    <nav class="tab-bar hidden" id="tabBarExh">
-        <button class="tab-btn" onclick="switchTab('tab-exh-agenda')">Agenda<span id="badgeExhAgenda" class="tab-badge hidden"></span></button>
-        <button class="tab-btn" onclick="switchTab('tab-exh-part')">Participantes</button>
-        <button class="tab-btn" onclick="switchTab('tab-exh-lug')">Lugares</button>
-        <button class="tab-btn" onclick="switchTab('tab-exh-res')">Resumen</button>
-        <button class="tab-btn" onclick="switchTab('tab-exh-act')">Actividad</button>
+    <nav class="tab-bar hidden" id="tabBarExh" aria-label="Secciones de Exhibidores">
+        <button type="button" class="tab-btn" onclick="switchTab('tab-exh-agenda')">Agenda<span id="badgeExhAgenda" class="tab-badge hidden"></span></button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-exh-part')">Participantes</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-exh-lug')">Lugares</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-exh-res')">Resumen</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-exh-act')">Actividad</button>
     </nav>
     
-    <div class="container">
+    <main class="container" id="contenidoPrincipal" tabindex="-1">
         <!-- === TAB PERSONAL === -->
-        <div id="tab-personal" class="tab-content">
-            <section class="module-section">
-                <div class="module-title">Conductores</div>
+        <div id="tab-personal" class="tab-content" role="region" aria-label="Conductores">
+            <section class="module-section" aria-labelledby="sec-titulo-1">
+                <h2 class="module-title" id="sec-titulo-1">Conductores</h2>
                 <div class="btn-vertical-group">
-                    <button class="btn-primary" onclick="openModalConductor()">Agregar Conductor</button>
-                    <button class="btn-outline" onclick="toggleVisibility('listaConductores')">Ver Lista y Editar</button>
+                    <button type="button" class="btn-primary" onclick="openModalConductor()">Agregar Conductor</button>
+                    <button type="button" class="btn-outline" onclick="toggleVisibility('listaConductores')">Ver Lista y Editar</button>
                 </div>
-                <div id="listaConductores" class="hidden" style="margin-top:16px;"><input type="search" id="buscaConductores" placeholder="Buscar conductor..." oninput="dbn('bc',renderListaConductores)"><div class="filter-chips" id="chipsConductores"></div><div id="listaConductoresItems"></div></div>
+                <div id="listaConductores" class="hidden" style="margin-top:16px;"><input aria-label="Buscar conductor" type="search" id="buscaConductores" placeholder="Buscar conductor..." oninput="dbn('bc',renderListaConductores)"><div class="filter-chips" id="chipsConductores" role="group" aria-label="Filtrar conductores"></div><div id="listaConductoresItems"></div></div>
             </section>
         </div>
 
         <!-- === TAB TERRITORIOS === -->
-        <div id="tab-territorios" class="tab-content">
-            <section class="module-section">
-                <div class="module-title">Territorios</div>
+        <div id="tab-territorios" class="tab-content" role="region" aria-label="Territorios">
+            <section class="module-section" aria-labelledby="sec-titulo-2">
+                <h2 class="module-title" id="sec-titulo-2">Territorios</h2>
                 <div class="btn-vertical-group">
-                    <button class="btn-primary" onclick="openModalTerritorio()">Agregar Territorio</button>
-                    <button class="btn-outline" onclick="toggleVisibility('listaTerritorios')">Ver Lista y Editar</button>
+                    <button type="button" class="btn-primary" onclick="openModalTerritorio()">Agregar Territorio</button>
+                    <button type="button" class="btn-outline" onclick="toggleVisibility('listaTerritorios')">Ver Lista y Editar</button>
                 </div>
-                <div id="listaTerritorios" class="hidden" style="margin-top:16px;"><input type="search" id="buscaTerritorios" placeholder="Buscar por número, nombre o lugar..." oninput="dbn('bt',renderListaTerritorios)" style="margin-bottom:12px"><div id="listaTerritoriosItems"></div></div>
+                <div id="listaTerritorios" class="hidden" style="margin-top:16px;"><input aria-label="Buscar por número, nombre o lugar" type="search" id="buscaTerritorios" placeholder="Buscar por número, nombre o lugar..." oninput="dbn('bt',renderListaTerritorios)" style="margin-bottom:12px"><div id="listaTerritoriosItems"></div></div>
             </section>
         </div>
 
         <!-- === TAB AGENDA === -->
-        <div id="tab-agenda" class="tab-content active">
-            <section class="module-section hoy-card hidden" id="cardHoy"></section>
-            <section class="module-section">
-                <div class="module-title">Generación de Territorios</div>
+        <div id="tab-agenda" class="tab-content active" role="region" aria-label="Agenda">
+            <section class="module-section hoy-card hidden" id="cardHoy" aria-label="Hoy y mañana"></section>
+            <section class="module-section" aria-labelledby="sec-titulo-3">
+                <h2 class="module-title" id="sec-titulo-3">Generación de Territorios</h2>
                 <div class="btn-vertical-group">
                     <div class="input-group">
                         <label>Mes y año</label><div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
-                        <select id="mesAgenda" onchange="cargarAgendaDelMes()">
+                        <select id="mesAgenda" aria-label="Mes" onchange="cargarAgendaDelMes()">
                             <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
                             <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
                             <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
                             <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
-                        </select><select id="anioAgenda" onchange="cargarAgendaDelMes()"></select></div>
+                        </select><select id="anioAgenda" aria-label="Año" onchange="cargarAgendaDelMes()"></select></div>
                     </div>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                        <button class="btn-primary" onclick="generarNuevaAgenda()">Generar Todo el Mes</button>
-                        <button class="btn-outline" onclick="abrirExcepciones()">Excepciones / Eventos</button>
-                        <button class="btn-outline" onclick="openModal('modalHistorial')">Historial Guardado</button>
+                        <button type="button" class="btn-primary" onclick="generarNuevaAgenda()">Generar Todo el Mes</button>
+                        <button type="button" class="btn-outline" onclick="abrirExcepciones()">Excepciones / Eventos</button>
+                        <button type="button" class="btn-outline" onclick="openModal('modalHistorial')">Historial Guardado</button>
                     </div>
                 </div>
                 
                 <div id="resultadoAgenda" class="hidden" style="margin-top: 24px;">
-                    <div class="toolbar"><button type="button" class="btn-outline" id="btnUndo" onclick="deshacer()" title="Deshacer (Ctrl+Z)"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Deshacer</span></button><button type="button" class="btn-outline" id="btnRedo" onclick="rehacer()" title="Rehacer (Ctrl+Y)" disabled><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>Rehacer</span></button><button type="button" class="btn-outline" id="btnLock" onclick="toggleLectura()"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span>Editando</span></button><select id="filtroConductor" onchange="aplicarFiltrosAgenda()" title="Filtrar por conductor" aria-label="Filtrar por conductor"><option value="">Conductor: Todos</option></select><select id="filtroTerritorio" onchange="aplicarFiltrosAgenda()" title="Filtrar por territorio" aria-label="Filtrar por territorio"><option value="">Territorio: Todos</option></select></div>
+                    <div class="toolbar" role="group" aria-label="Herramientas y filtros de la agenda"><button type="button" class="btn-outline" id="btnUndo" onclick="deshacer()" title="Deshacer (Ctrl+Z)"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Deshacer</span></button><button type="button" class="btn-outline" id="btnRedo" onclick="rehacer()" title="Rehacer (Ctrl+Y)" disabled><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>Rehacer</span></button><button type="button" class="btn-outline" id="btnLock" onclick="toggleLectura()"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span>Editando</span></button><select id="filtroConductor" onchange="aplicarFiltrosAgenda()" title="Filtrar por conductor" aria-label="Filtrar por conductor"><option value="">Conductor: Todos</option></select><select id="filtroTerritorio" onchange="aplicarFiltrosAgenda()" title="Filtrar por territorio" aria-label="Filtrar por territorio"><option value="">Territorio: Todos</option></select></div>
                     <div class="filtro-busq" id="filtroBusqBox">
                         <div class="filtro-busq-campo">
                             <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
                             <input type="search" id="filtroBusqueda" placeholder="Buscar en la agenda: conductor, territorio, lugar, día o grupo..." oninput="dbn('ba',aplicarBusquedaAgenda,this.value)" autocomplete="off" aria-label="Buscar en la agenda">
                             <button type="button" class="busq-clear hidden" id="filtroBusqClear" onclick="limpiarBusquedaAgenda()" title="Limpiar búsqueda" aria-label="Limpiar búsqueda"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
                         </div>
-                        <div class="filtro-busq-info"><span id="filtroBusqInfo"></span><button type="button" class="btn-outline mini hidden" id="filtroBusqLimpiarTodo" onclick="limpiarFiltrosAgenda(true)">Limpiar filtros</button></div>
+                        <div class="filtro-busq-info"><span id="filtroBusqInfo" role="status"></span><button type="button" class="btn-outline mini hidden" id="filtroBusqLimpiarTodo" onclick="limpiarFiltrosAgenda(true)">Limpiar filtros</button></div>
                     </div>
-                    <div class="table-responsive">
+                    <div class="table-responsive" role="region" aria-label="Tabla de la agenda" tabindex="0">
                         <div id="areaExportar">
                             <div class="export-header">
                                 <div class="export-app" id="expTituloApp"></div><h2 id="tituloExportar">Agenda de Predicación</h2>
                                 <p id="fechaActualDisplay"></p><p id="expSubtitulo" class="export-note"></p>
                                 <div class="export-bar"></div>
                             </div>
-                            <table class="agenda-table">
+                            <table class="agenda-table" aria-label="Agenda de predicación">
                                 <thead>
                                     <tr>
-                                        <th>Día</th>
-                                        <th>Fecha</th>
-                                        <th>Hora</th>
-                                        <th>Conductor</th>
-                                        <th>Territorio</th>
-                                        <th>Lugar</th>
-                                        <th>Grupos</th><th class="no-export">Acciones</th>
+                                        <th scope="col">Día</th>
+                                        <th scope="col">Fecha</th>
+                                        <th scope="col">Hora</th>
+                                        <th scope="col">Conductor</th>
+                                        <th scope="col">Territorio</th>
+                                        <th scope="col">Lugar</th>
+                                        <th scope="col">Grupos</th><th scope="col" class="no-export">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tablaCuerpoAgenda"></tbody>
@@ -202,20 +210,20 @@
                         </div>
                     </div>
                     <div style="margin-top: 24px; display: flex; gap: 12px; align-items: center; border-top: 1px solid var(--border-light); padding-top: 20px; flex-wrap: wrap;">
-                        <button class="btn-primary" onclick="guardarEnHistorial()" style="width: auto;">Guardar Historial</button>
+                        <button type="button" class="btn-primary" onclick="guardarEnHistorial()" style="width: auto;">Guardar Historial</button>
                         <span id="estadoHistorial" class="hist-estado" role="status"></span>
-                        <button class="btn-outline" onclick="abrirModalDescarga()" style="width: auto;">Descargar Imagen</button>
-                        <button class="btn-outline" onclick="abrirResumen()" style="width: auto;">Copiar Resumen Semanal</button>
-                        <button class="btn-outline" onclick="exportarPDF()" style="width: auto;">Exportar PDF</button>
-                        <button class="btn-outline" onclick="exportarCSV()" style="width: auto;">Exportar Excel (.csv)</button>
+                        <button type="button" class="btn-outline" onclick="abrirModalDescarga()" style="width: auto;">Descargar Imagen</button>
+                        <button type="button" class="btn-outline" onclick="abrirResumen()" style="width: auto;">Copiar Resumen Semanal</button>
+                        <button type="button" class="btn-outline" onclick="exportarPDF()" style="width: auto;">Exportar PDF</button>
+                        <button type="button" class="btn-outline" onclick="exportarCSV()" style="width: auto;">Exportar Excel (.csv)</button>
                     </div>
                 </div>
             </section>
 
-            <section class="module-section">
-                <div class="module-title">Contactar</div>
+            <section class="module-section" aria-labelledby="sec-titulo-4">
+                <h2 class="module-title" id="sec-titulo-4">Contactar</h2>
                 <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 12px; font-weight: 500;">Próximas asignaciones (2 días):</p>
-                <div class="filter-chips" id="chipsContactos"></div>
+                <div class="filter-chips" id="chipsContactos" role="group" aria-label="Filtrar avisos"></div>
                 <div class="toolbar" style="margin:4px 0 12px"><button type="button" class="btn-primary" id="btnColaAvisos" onclick="iniciarColaAvisos()"></button></div>
                 <div id="colaAvisos" class="cola-avisos hidden"></div>
                 <div id="listaContactos"></div>
@@ -223,9 +231,9 @@
         </div>
 
         <!-- === TAB RESUMEN === -->
-        <div id="tab-resumen" class="tab-content">
-            <section class="module-section">
-                <div class="module-title">Resumen y balance</div>
+        <div id="tab-resumen" class="tab-content" role="region" aria-label="Resumen">
+            <section class="module-section" aria-labelledby="sec-titulo-5">
+                <h2 class="module-title" id="sec-titulo-5">Resumen y balance</h2>
                 <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:6px">
                     <div class="input-group" style="margin-bottom:0"><label for="resMes">Mes</label>
                         <select id="resMes" onchange="renderResumen()">
@@ -236,33 +244,33 @@
                         </select></div>
                     <div class="input-group" style="margin-bottom:0"><label for="resAnio">Año</label><select id="resAnio" onchange="renderResumen()"></select></div>
                 </div>
-                <p class="hint" id="resEstadoFuente"></p>
+                <p class="hint" id="resEstadoFuente" role="status"></p>
             </section>
             <div id="resumenCuerpo"></div>
         </div>
 
         <!-- === TAB HISTORIAL DE ACTIVIDAD === -->
-        <div id="tab-historial" class="tab-content">
-            <section class="module-section">
-                <div class="module-title">Historial de Cambios</div>
+        <div id="tab-historial" class="tab-content" role="region" aria-label="Actividad">
+            <section class="module-section" aria-labelledby="sec-titulo-6">
+                <h2 class="module-title" id="sec-titulo-6">Historial de Cambios</h2>
                 <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 20px; font-weight: 500;">
                     Aquí se registran todos los cambios realizados en la app (agregar, editar, eliminar).
                 </p>
                 <div id="listaActividad"></div>
                 <div style="margin-top: 20px;">
-                    <button class="btn-danger-outline" onclick="borrarHistorialActividad()" style="width: auto;">Borrar Historial</button>
+                    <button type="button" class="btn-danger-outline" onclick="borrarHistorialActividad()" style="width: auto;">Borrar Historial</button>
                 </div>
             </section>
         </div>
 
         <!-- === MODO EXHIBIDORES === -->
-        <div id="tab-exh-agenda" class="tab-content">
-            <section class="module-section hoy-card hidden" id="cardHoyExh"></section>
-            <section class="module-section">
-                <div class="module-title">Generación de Exhibidores</div>
+        <div id="tab-exh-agenda" class="tab-content" role="region" aria-label="Agenda de exhibidores">
+            <section class="module-section hoy-card hidden" id="cardHoyExh" aria-label="Hoy y mañana (exhibidores)"></section>
+            <section class="module-section" aria-labelledby="sec-titulo-7">
+                <h2 class="module-title" id="sec-titulo-7">Generación de Exhibidores</h2>
                 <div class="btn-vertical-group">
                     <div class="input-group"><label>Mes y año</label><div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
-                        <select id="exhMes" onchange="exhRenderTodo()"><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select><select id="exhAnio" onchange="exhRenderTodo()"></select></div></div>
+                        <select id="exhMes" aria-label="Mes" onchange="exhRenderTodo()"><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select><select id="exhAnio" aria-label="Año" onchange="exhRenderTodo()"></select></div></div>
                     <div style="display:flex;gap:12px;flex-wrap:wrap">
                         <button type="button" class="btn-primary" onclick="exhGenerar()">Generar Todo el Mes</button>
                         <button type="button" class="btn-outline" onclick="exhGuardarHist()">Guardar copia</button>
@@ -275,9 +283,9 @@
                             <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
                             <input type="search" id="exhBusca" placeholder="Buscar participante, lugar, día..." oninput="dbn('bea',exhRenderAgenda)" autocomplete="off" aria-label="Buscar en la agenda de exhibidores">
                         </div>
-                        <div class="filtro-busq-info"><span id="exhBuscaInfo"></span><button type="button" class="btn-outline mini" onclick="exhLimpiarBusca()">Limpiar</button></div>
+                        <div class="filtro-busq-info"><span id="exhBuscaInfo" role="status"></span><button type="button" class="btn-outline mini" onclick="exhLimpiarBusca()">Limpiar</button></div>
                     </div>
-                    <div class="exh-scroll"><div id="exhSemanas"></div></div>
+                    <div class="exh-scroll" role="region" aria-label="Agenda de exhibidores" tabindex="0"><div id="exhSemanas"></div></div>
                     <div style="margin-top:20px;display:flex;gap:12px;align-items:center;border-top:1px solid var(--border-light);padding-top:20px;flex-wrap:wrap">
                         <button type="button" class="btn-outline" onclick="exhAbrirDescarga()" style="width:auto">Descargar Imagen</button>
                         <button type="button" class="btn-outline" onclick="exhAbrirResumen()" style="width:auto">Copiar Resumen Semanal</button>
@@ -287,27 +295,27 @@
                 </div>
                 <p id="exhVacio" class="hint" style="margin-top:16px">Aún no hay agenda de exhibidores para este mes. Registra participantes y lugares y pulsa «Generar Todo el Mes».</p>
             </section>
-            <section class="module-section">
-                <div class="module-title">Contactar</div>
+            <section class="module-section" aria-labelledby="sec-titulo-8">
+                <h2 class="module-title" id="sec-titulo-8">Contactar</h2>
                 <p style="font-size:.9rem;color:var(--text-sub);margin-bottom:12px;font-weight:500">Próximas asignaciones (2 días):</p>
                 <div id="exhContactos"></div>
             </section>
         </div>
 
-        <div id="tab-exh-part" class="tab-content">
-            <section class="module-section">
-                <div class="module-title">Participantes de Exhibidores</div>
+        <div id="tab-exh-part" class="tab-content" role="region" aria-label="Participantes">
+            <section class="module-section" aria-labelledby="sec-titulo-9">
+                <h2 class="module-title" id="sec-titulo-9">Participantes de Exhibidores</h2>
                 <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
                     <button type="button" class="btn-primary" onclick="exhAbrirPart(-1)" style="width:auto">Añadir participante</button>
                 </div>
-                <input type="search" id="exhBuscaPart" placeholder="Buscar participante..." oninput="dbn('bep',exhRenderPart)" style="margin-bottom:12px">
+                <input aria-label="Buscar participante" type="search" id="exhBuscaPart" placeholder="Buscar participante..." oninput="dbn('bep',exhRenderPart)" style="margin-bottom:12px">
                 <div id="exhListaPart"></div>
             </section>
         </div>
 
-        <div id="tab-exh-lug" class="tab-content">
-            <section class="module-section">
-                <div class="module-title">Lugares de Exhibidores</div>
+        <div id="tab-exh-lug" class="tab-content" role="region" aria-label="Lugares">
+            <section class="module-section" aria-labelledby="sec-titulo-10">
+                <h2 class="module-title" id="sec-titulo-10">Lugares de Exhibidores</h2>
                 <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
                     <button type="button" class="btn-primary" onclick="exhAbrirLug(-1)" style="width:auto">Añadir lugar</button>
                 </div>
@@ -315,9 +323,9 @@
             </section>
         </div>
 
-        <div id="tab-exh-res" class="tab-content">
-            <section class="module-section">
-                <div class="module-title">Resumen de Exhibidores</div>
+        <div id="tab-exh-res" class="tab-content" role="region" aria-label="Resumen de exhibidores">
+            <section class="module-section" aria-labelledby="sec-titulo-11">
+                <h2 class="module-title" id="sec-titulo-11">Resumen de Exhibidores</h2>
                 <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:6px">
                     <div class="input-group" style="margin-bottom:0"><label for="exhResMes">Mes</label>
                         <select id="exhResMes" onchange="exhRenderRes()">
@@ -328,120 +336,129 @@
                         </select></div>
                     <div class="input-group" style="margin-bottom:0"><label for="exhResAnio">Año</label><select id="exhResAnio" onchange="exhRenderRes()"></select></div>
                 </div>
-                <p class="hint" id="exhResEstado"></p>
+                <p class="hint" id="exhResEstado" role="status"></p>
                 <div id="exhResKpis"></div>
             </section>
-            <section class="module-section exh-res-sec">
-                <div class="module-title">Participación por hermano/hermana</div>
+            <section class="module-section exh-res-sec" aria-labelledby="sec-titulo-12">
+                <h2 class="module-title" id="sec-titulo-12">Participación por hermano/hermana</h2>
                 <p class="hint" style="margin-bottom:8px">Veces que cada persona está asignada en el mes y en el año, para verificar que el reparto sea equilibrado.</p>
                 <div id="exhResPart"></div>
             </section>
-            <section class="module-section exh-res-sec">
-                <div class="module-title">Uso de lugares</div>
+            <section class="module-section exh-res-sec" aria-labelledby="sec-titulo-13">
+                <h2 class="module-title" id="sec-titulo-13">Uso de lugares</h2>
                 <p class="hint" style="margin-bottom:8px">Veces que cada lugar de exhibidor se ha asignado en el mes y en el año.</p>
                 <div id="exhResLug"></div>
             </section>
         </div>
 
-        <div id="tab-exh-act" class="tab-content">
-            <section class="module-section">
-                <div class="module-title">Historial de Cambios (Exhibidores)</div>
+        <div id="tab-exh-act" class="tab-content" role="region" aria-label="Actividad de exhibidores">
+            <section class="module-section" aria-labelledby="sec-titulo-14">
+                <h2 class="module-title" id="sec-titulo-14">Historial de Cambios (Exhibidores)</h2>
                 <div id="exhListaAct"></div>
                 <div style="margin-top:16px"><button type="button" class="btn-danger-outline" onclick="exhBorrarAct()" style="width:auto">Borrar Historial</button></div>
             </section>
         </div>
-    </div> 
+    </main>
 </div>
 
 <!-- === MODALES === -->
 <div id="modalConductor" class="modal">
-    <div class="modal-content">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="tituloModalConductor" tabindex="-1">
         <h2 class="module-title" id="tituloModalConductor">Registro de Conductor</h2>
         <form id="formConductor">
             <input type="hidden" id="editIndexConductor">
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-                <div class="input-group"><label>Nombre</label><input type="text" id="cNombre" placeholder="Nombre" oninput="vincRefrescarBanner('C')" required></div>
-                <div class="input-group"><label>Apellido</label><input type="text" id="cApellido" placeholder="Apellido" oninput="vincRefrescarBanner('C')" required></div>
+<fieldset class="form-block">
+<legend>Datos personales</legend>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+                <div class="input-group"><label for="cNombre">Nombre</label><input type="text" id="cNombre" placeholder="Nombre" oninput="vincRefrescarBanner('C')" required></div>
+                <div class="input-group"><label for="cApellido">Apellido</label><input type="text" id="cApellido" placeholder="Apellido" oninput="vincRefrescarBanner('C')" required></div>
             </div>
-            <div class="input-group"><label>Teléfono</label><input type="tel" id="cTelefono" value="+58 " required oninput="vincRefrescarBanner('C')" onblur="limpiarTelInput()" onpaste="setTimeout(limpiarTelInput,0)"></div>
+            <div class="input-group"><label for="cTelefono">Teléfono</label><input type="tel" id="cTelefono" value="+58 " required oninput="vincRefrescarBanner('C')" onblur="limpiarTelInput()" onpaste="setTimeout(limpiarTelInput,0)"></div>
             <div id="vincBannerC" class="vinc-banner hidden" role="status"></div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;"><div class="input-group"><label>Estado</label><select id="cEstado"><option value="activo">Activo</option><option value="pausa">En Pausa</option></select></div><div class="input-group"><label>Género (opcional)</label><select id="cGenero"><option value="">Automático</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div></div><div class="input-group"><label>Rol / Experiencia (prioridad en sábados y domingos)</label><select id="cRol" onchange="syncRol(this.value)"><option value="">Publicador</option><option value="experimentado">Publicador experimentado</option><option value="siervo">Siervo ministerial</option><option value="anciano">Anciano</option></select></div><div class="input-group"><label>¿Es Anciano?</label><select id="cEsAnciano" onchange="syncAnciano(this.value)"><option value="no">No</option><option value="si">Sí</option></select></div>
-            <div id="grupoSugerido" class="input-group hidden"><label>Asignar a Grupo:</label><select id="cGrupoAsignado"><option value="1">Grupo 1</option><option value="2">Grupo 2</option><option value="3">Grupo 3</option><option value="4">Grupo 4</option><option value="5">Grupo 5</option><option value="6">Grupo 6</option><option value="7">Grupo 7</option><option value="8">Grupo 8</option></select></div>
+            <div class="input-group"><label for="cGenero">Género (opcional)</label><select id="cGenero"><option value="">Automático</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
+</fieldset>
+<fieldset class="form-block">
+<legend>Información del conductor</legend>
+<div class="input-group"><label for="cEstado">Estado</label><select id="cEstado"><option value="activo">Activo</option><option value="pausa">En Pausa</option></select></div><div class="input-group"><label for="cRol">Rol / Experiencia (prioridad en sábados y domingos)</label><select id="cRol" onchange="syncRol(this.value)"><option value="">Publicador</option><option value="experimentado">Publicador experimentado</option><option value="siervo">Siervo ministerial</option><option value="anciano">Anciano</option></select></div><div class="input-group"><label for="cEsAnciano">¿Es Anciano?</label><select id="cEsAnciano" onchange="syncAnciano(this.value)"><option value="no">No</option><option value="si">Sí</option></select></div>
+            <div id="grupoSugerido" class="input-group hidden"><label for="cGrupoAsignado">Asignar a Grupo:</label><select id="cGrupoAsignado"><option value="1">Grupo 1</option><option value="2">Grupo 2</option><option value="3">Grupo 3</option><option value="4">Grupo 4</option><option value="5">Grupo 5</option><option value="6">Grupo 6</option><option value="7">Grupo 7</option><option value="8">Grupo 8</option></select></div>
             
             <div class="input-group"><label>Telegram</label><div><label class="chip-button"><input type="checkbox" id="cTelegram"> Saca grupos por Telegram</label></div></div>
-
-            <div class="input-group">
+</fieldset>
+<fieldset class="form-block">
+<legend>Disponibilidad semanal</legend>
+<div class="input-group">
                 <label>Disponibilidad Semanal</label>
-                <div id="disponibilidadSemanal" class="day-row-container">
-                    <div class="day-row">
+                <div id="disponibilidadSemanal" role="group" aria-label="Días y turnos" class="day-row-container">
+                    <div class="day-row" role="group" aria-label="Lunes">
                         <label class="chip-button"><input type="checkbox" class="day-check" value="LUN"> Lunes</label>
                         <div class="time-options">
-                            <label class="chip-button"><input type="checkbox" value="LUN-AM"> AM</label>
-                            <label class="chip-button"><input type="checkbox" value="LUN-PM"> PM</label>
+                            <label class="chip-button"><input type="checkbox" value="LUN-AM" aria-label="Lunes AM"> AM</label>
+                            <label class="chip-button"><input type="checkbox" value="LUN-PM" aria-label="Lunes PM"> PM</label>
                         </div>
                     </div>
-                    <div class="day-row">
+                    <div class="day-row" role="group" aria-label="Martes">
                         <label class="chip-button"><input type="checkbox" class="day-check" value="MAR"> Martes</label>
                         <div class="time-options">
-                            <label class="chip-button"><input type="checkbox" value="MAR-AM"> AM</label>
-                            <label class="chip-button"><input type="checkbox" value="MAR-PM"> PM</label>
+                            <label class="chip-button"><input type="checkbox" value="MAR-AM" aria-label="Martes AM"> AM</label>
+                            <label class="chip-button"><input type="checkbox" value="MAR-PM" aria-label="Martes PM"> PM</label>
                         </div>
                     </div>
-                    <div class="day-row">
+                    <div class="day-row" role="group" aria-label="Miércoles">
                         <label class="chip-button"><input type="checkbox" class="day-check" value="MIÉ"> Miércoles</label>
                         <div class="time-options">
-                            <label class="chip-button"><input type="checkbox" value="MIÉ-AM"> AM</label>
+                            <label class="chip-button"><input type="checkbox" value="MIÉ-AM" aria-label="Miércoles AM"> AM</label>
                         </div>
                     </div>
-                    <div class="day-row">
+                    <div class="day-row" role="group" aria-label="Jueves">
                         <label class="chip-button"><input type="checkbox" class="day-check" value="JUE"> Jueves</label>
                         <div class="time-options">
-                            <label class="chip-button"><input type="checkbox" value="JUE-AM"> AM</label>
-                            <label class="chip-button"><input type="checkbox" value="JUE-PM"> PM</label>
+                            <label class="chip-button"><input type="checkbox" value="JUE-AM" aria-label="Jueves AM"> AM</label>
+                            <label class="chip-button"><input type="checkbox" value="JUE-PM" aria-label="Jueves PM"> PM</label>
                         </div>
                     </div>
-                    <div class="day-row">
+                    <div class="day-row" role="group" aria-label="Viernes">
                         <label class="chip-button"><input type="checkbox" class="day-check" value="VIE"> Viernes</label>
                         <div class="time-options">
-                            <label class="chip-button"><input type="checkbox" value="VIE-AM"> AM</label>
-                            <label class="chip-button"><input type="checkbox" value="VIE-PM"> PM</label>
+                            <label class="chip-button"><input type="checkbox" value="VIE-AM" aria-label="Viernes AM"> AM</label>
+                            <label class="chip-button"><input type="checkbox" value="VIE-PM" aria-label="Viernes PM"> PM</label>
                         </div>
                     </div>
-                    <div class="day-row">
+                    <div class="day-row" role="group" aria-label="Sábado">
                         <label class="chip-button"><input type="checkbox" class="day-check" value="SÁB"> Sábado</label>
                         <div class="time-options">
-                            <label class="chip-button"><input type="checkbox" value="SÁB-AM"> AM</label>
+                            <label class="chip-button"><input type="checkbox" value="SÁB-AM" aria-label="Sábado AM"> AM</label>
                         </div>
                     </div>
-                    <div class="day-row">
+                    <div class="day-row" role="group" aria-label="Domingo">
                         <label class="chip-button"><input type="checkbox" class="day-check" value="DOM"> Domingo</label>
                         <div class="time-options">
-                            <label class="chip-button"><input type="checkbox" value="DOM-AM"> AM</label>
+                            <label class="chip-button"><input type="checkbox" value="DOM-AM" aria-label="Domingo AM"> AM</label>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-                <div class="input-group"><label>Fecha Disponible (un día)</label><input type="date" id="cFechaDisponible"></div>
-                <div class="input-group"><label>Fecha NO Disponible (un día)</label><input type="date" id="cFechaNoDisponible"></div>
+                <div class="input-group"><label for="cFechaDisponible">Fecha Disponible (un día)</label><input type="date" id="cFechaDisponible"></div>
+                <div class="input-group"><label for="cFechaNoDisponible">Fecha NO Disponible (un día)</label><input type="date" id="cFechaNoDisponible"></div>
             </div>
             <div class="input-group">
                 <label>Ausencias (fechas o rangos en que NO está disponible)</label>
                 <div id="cAusLista" class="aus-lista"></div>
                 <div class="aus-add">
-                    <div><label class="hint">Desde</label><input type="date" id="cAusDesde"></div>
-                    <div><label class="hint">Hasta (opcional)</label><input type="date" id="cAusHasta"></div>
-                    <div class="full"><label class="hint">Motivo (opcional)</label><input type="text" id="cAusMotivo" maxlength="60" placeholder="Ej: viaje, trabajo"></div>
+                    <div><label class="hint" for="cAusDesde">Desde</label><input type="date" id="cAusDesde"></div>
+                    <div><label class="hint" for="cAusHasta">Hasta (opcional)</label><input type="date" id="cAusHasta"></div>
+                    <div class="full"><label class="hint" for="cAusMotivo">Motivo (opcional)</label><input type="text" id="cAusMotivo" maxlength="60" placeholder="Ej: viaje, trabajo"></div>
                     <div class="full"><button type="button" class="btn-outline" onclick="agregarAusenciaTmp()">Agregar ausencia</button></div>
                 </div>
             </div>
             <div class="input-group">
                 <label>Fechas extra en que SÍ está disponible</label>
                 <div id="cExtraLista" class="extra-lista"></div>
-                <div class="hora-custom"><input type="date" id="cExtraFecha"><button type="button" class="btn-outline" onclick="agregarExtraTmp()">Agregar fecha</button></div>
+                <div class="hora-custom"><input type="date" id="cExtraFecha" aria-label="Fecha extra disponible"><button type="button" class="btn-outline" onclick="agregarExtraTmp()">Agregar fecha</button></div>
             </div>
-            <div class="modal-footer">
+</fieldset>
+<div class="modal-footer">
                 <button type="button" class="btn-outline" onclick="closeModal('modalConductor')">Cancelar</button>
                 <button type="submit" class="btn-primary">Guardar</button>
             </div>
@@ -450,24 +467,24 @@
 </div>
 
 <div id="modalTerritorio" class="modal">
-    <div class="modal-content">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="tituloModalTerritorio" tabindex="-1">
         <h2 class="module-title" id="tituloModalTerritorio">Nuevo Territorio</h2>
         <form id="formTerritorio">
             <input type="hidden" id="editIndexTerritorio">
             <label class="check-row"><input type="checkbox" id="tPequeno" onchange="togglePequeno()"> Es un subterritorio (puede tener su propio número; es opcional)</label>
             <div style="display:grid; grid-template-columns: 1fr 3fr; gap:16px;">
-                <div class="input-group"><label>Número</label><input type="text" id="tNumero" placeholder="12, 12-A, 12.1" inputmode="text" autocomplete="off" maxlength="8" required></div>
-                <div class="input-group"><label>Nombre del Territorio</label><input type="text" id="tNombre" placeholder="Ej: Zona A-1" required></div>
+                <div class="input-group"><label for="tNumero">Número</label><input type="text" id="tNumero" placeholder="12, 12-A, 12.1" inputmode="text" autocomplete="off" maxlength="8" required></div>
+                <div class="input-group"><label for="tNombre">Nombre del Territorio</label><input type="text" id="tNombre" placeholder="Ej: Zona A-1" required></div>
             </div>
             <div class="input-group"><label class="chip-button"><input type="checkbox" id="tPrioritario"> Prioritario / Pendiente (urgente)</label><span class="hint">Se asigna antes que los demás, sin saturar el mismo territorio en el mes.</span></div>
             <div class="input-group">
-                <label>Lugares de encuentro</label>
+                <label for="tLugar">Lugares de encuentro</label>
                 <input type="text" id="tLugar" list="dlLugares" autocomplete="off" placeholder="Describe puntos de reunión..."><datalist id="dlLugares"></datalist>
             </div>
             
             <div class="input-group">
                 <label>Días Sugeridos</label>
-                <div class="chip-button-group" id="tDias">
+                <div class="chip-button-group" id="tDias" role="group" aria-label="Días sugeridos">
                     <label class="chip-button"><input type="checkbox" value="LUN"> Lunes</label>
                     <label class="chip-button"><input type="checkbox" value="MAR"> Martes</label>
                     <label class="chip-button"><input type="checkbox" value="MIÉ"> Miércoles</label>
@@ -479,8 +496,8 @@
             </div>
 
             <div class="input-group">
-                <label>Horarios Sugeridos</label><div class="hora-custom"><input type="time" id="tHoraCustom"><button type="button" class="btn-outline" onclick="anadirHoraCustom()">Añadir hora</button></div>
-                <div class="chip-button-group" id="tHoras">
+                <label>Horarios Sugeridos</label><div class="hora-custom"><input type="time" id="tHoraCustom" aria-label="Hora personalizada"><button type="button" class="btn-outline" onclick="anadirHoraCustom()">Añadir hora</button></div>
+                <div class="chip-button-group" id="tHoras" role="group" aria-label="Horarios sugeridos">
                     <label class="chip-button"><input type="checkbox" value="07:00 AM"> 07:00 AM</label>
                     <label class="chip-button"><input type="checkbox" value="09:00 AM"> 09:00 AM</label>
                     <label class="chip-button"><input type="checkbox" value="11:00 AM"> 11:00 AM</label>
@@ -498,8 +515,8 @@
 </div>
 
 <div id="modalQR" class="modal">
-    <div class="modal-content no-zoom">
-        <h2 class="module-title">Compartir QR</h2>
+    <div class="modal-content no-zoom" role="dialog" aria-modal="true" aria-labelledby="modalQR-titulo" tabindex="-1">
+        <h2 class="module-title" id="modalQR-titulo">Compartir QR</h2>
         <p class="ayuda-intro" style="margin-bottom:8px">Pídele a la otra persona que escanee este código con la cámara de su celular. Se abrirá la aplicación y solo tendrá que iniciar sesión con su correo y contraseña.</p>
         <div class="qr-box"><canvas id="qrCanvas" width="280" height="280" aria-label="Código QR de la aplicación"></canvas></div>
         <div class="qr-url" id="qrUrl"></div>
@@ -528,13 +545,13 @@
 </div>
 
 <div id="modalAyuda" class="modal">
-    <div class="modal-content no-zoom" style="max-width:720px">
-        <h2 class="module-title">¿Cómo usar la aplicación?</h2>
+    <div class="modal-content no-zoom" role="dialog" aria-modal="true" aria-labelledby="modalAyuda-titulo" tabindex="-1" style="max-width:720px">
+        <h2 class="module-title" id="modalAyuda-titulo">¿Cómo usar la aplicación?</h2>
         <p class="ayuda-intro">Esta guía te explica paso a paso cómo preparar y organizar las salidas de predicación del mes. Toca cada título para abrir o cerrar su explicación. Si es tu primera vez, sigue el orden de las secciones 1 a 5.</p>
 
         <button type="button" class="btn-outline" style="margin:0 0 14px" onclick="closeModal('modalAyuda');abrirOnboarding()">▶ Ver guía rápida de 3 pasos</button>
 
-        <div class="ayuda-h">Manual</div>
+        <div class="ayuda-h" role="heading" aria-level="3">Manual</div>
 
         <details class="ayuda-acc" open>
             <summary>1. Conocer la pantalla principal</summary>
@@ -646,7 +663,7 @@
                 <p>Arriba en <b>Agenda</b> aparece el cuadro <b>Hoy y mañana</b> con las próximas salidas. Cada turno muestra un ícono:</p>
                 <div class="ayuda-leyenda">
                     <span class="pill am"><i><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></i><span>Mañana (AM)</span></span>
-                    <span class="pill ocaso"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17a6 6 0 0 1 12 0"/><line x1="2" y1="17" x2="22" y2="17"/><line x1="12" y1="6" x2="12" y2="8.5"/><line x1="4.6" y1="9.6" x2="6.3" y2="11.3"/><line x1="19.4" y1="9.6" x2="17.7" y2="11.3"/><line x1="7" y1="21" x2="17" y2="21"/></svg></i><span>Tarde hasta las 6:00 PM</span></span>
+                    <span class="pill ocaso"><i><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17a6 6 0 0 1 12 0"/><line x1="2" y1="17" x2="22" y2="17"/><line x1="12" y1="6" x2="12" y2="8.5"/><line x1="4.6" y1="9.6" x2="6.3" y2="11.3"/><line x1="19.4" y1="9.6" x2="17.7" y2="11.3"/><line x1="7" y1="21" x2="17" y2="21"/></svg></i><span>Tarde hasta las 6:00 PM</span></span>
                     <span class="pill pm"><i><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></i><span>Noche</span></span>
                 </div>
                 <p>Abajo, en <b>Contactar</b>, aparecen las asignaciones de los próximos 2 días. Para cada una puedes:</p>
@@ -680,7 +697,7 @@
             </div>
         </details>
 
-        <div class="ayuda-h">Preguntas frecuentes</div>
+        <div class="ayuda-h" role="heading" aria-level="3">Preguntas frecuentes</div>
 
         <details class="ayuda-acc">
             <summary>¿Por qué un turno dice "Sin Asignar"?</summary>
@@ -732,8 +749,8 @@
 </div>
 
 <div id="modalConfig" class="modal">
-    <div class="modal-content no-zoom">
-        <h2 class="module-title">Configuración</h2>
+    <div class="modal-content no-zoom" role="dialog" aria-modal="true" aria-labelledby="modalConfig-titulo" tabindex="-1">
+        <h2 class="module-title" id="modalConfig-titulo">Configuración</h2>
         <div class="cfg-top">
             <input type="search" id="cfgBuscar" placeholder="Buscar un ajuste…" aria-label="Buscar en configuración" oninput="dbn('bcf',filtrarConfig,this.value)" autocomplete="off">
         </div>
@@ -743,24 +760,24 @@
             <summary><span aria-hidden="true">🎨</span> Tema y apariencia <span class="cfg-badge" id="cfgBadge-tema"></span></summary>
             <div class="cfg-body">
                 <div class="input-group"><label>Tema visual</label>
-                    <div class="segmented" id="temaSegmentado">
+                    <div class="segmented" id="temaSegmentado" role="group" aria-label="Tema visual">
                         <button type="button" data-theme-opt="auto" onclick="setTema('auto')">Automático</button>
                         <button type="button" data-theme-opt="light" onclick="setTema('light')">Claro</button>
                         <button type="button" data-theme-opt="dark" onclick="setTema('dark')">Oscuro</button>
                     </div></div>
                 <div class="input-group"><label>Densidad de la agenda</label>
-                    <div class="segmented" id="densSegmentado">
+                    <div class="segmented" id="densSegmentado" role="group" aria-label="Densidad de la agenda">
                         <button type="button" data-v="comoda" onclick="setDensidad('comoda')">Cómoda</button>
                         <button type="button" data-v="compacta" onclick="setDensidad('compacta')">Compacta (móvil)</button>
                     </div>
                     <span class="hint">Solo cambia cómo ves la tabla; las imágenes y PDF descargados no cambian.</span></div>
                 <div class="input-group"><label>Animaciones y transiciones</label>
-                    <div class="segmented" id="animSegmentado">
+                    <div class="segmented" id="animSegmentado" role="group" aria-label="Animaciones">
                         <button type="button" data-v="activas" onclick="setAnim('activas')">Activas</button>
                         <button type="button" data-v="reducidas" onclick="setAnim('reducidas')">Reducidas</button>
                     </div></div>
-                <div class="input-group"><label>Título principal</label><input type="text" id="cfgTitulo" oninput="dbn('save-cfg',guardarConfig,1)"></div>
-                <div class="input-group"><label>Subtítulo o nota fija (también va en PNG y PDF)</label><input type="text" id="cfgSub" oninput="dbn('save-cfg',guardarConfig,1)"></div>
+                <div class="input-group"><label for="cfgTitulo">Título principal</label><input type="text" id="cfgTitulo" oninput="dbn('save-cfg',guardarConfig,1)"></div>
+                <div class="input-group"><label for="cfgSub">Subtítulo o nota fija (también va en PNG y PDF)</label><input type="text" id="cfgSub" oninput="dbn('save-cfg',guardarConfig,1)"></div>
             </div>
         </details>
 
@@ -768,7 +785,7 @@
             <summary><span aria-hidden="true">🔎</span> Zoom y legibilidad <span class="cfg-badge" id="cfgBadge-zoom"></span></summary>
             <div class="cfg-body">
                 <div class="input-group"><label>Zoom de la página: <span id="zoomValor">100%</span></label>
-                    <div class="cfg-chips" id="zoomChips">
+                    <div class="cfg-chips" id="zoomChips" role="group" aria-label="Zoom predefinido">
                         <button type="button" class="btn-outline" data-z="85" onclick="setZoom(85)">85%</button>
                         <button type="button" class="btn-outline" data-z="100" onclick="setZoom(100)">100%</button>
                         <button type="button" class="btn-outline" data-z="110" onclick="setZoom(110)">110%</button>
@@ -784,7 +801,7 @@
         <details class="cfg-sec" id="cfgSec-horarios">
             <summary><span aria-hidden="true">🕒</span> Horarios y turnos <span class="cfg-badge" id="cfgBadge-horarios"></span></summary>
             <div class="cfg-body">
-                <div class="input-group"><label>Máximo de turnos al mes por conductor</label><input type="number" id="cfgMax" min="1" max="31" oninput="dbn('save-cfg',guardarConfig)"></div>
+                <div class="input-group"><label for="cfgMax">Máximo de turnos al mes por conductor</label><input type="number" id="cfgMax" min="1" max="31" oninput="dbn('save-cfg',guardarConfig)"></div>
                 <div class="input-group"><label>Horarios base por día (mañana y tarde)</label><div id="cfgHorarios" onchange="guardarConfig()"></div>
                     <span class="hint">Se usan al generar el mes.</span>
                     <div><button type="button" class="btn-outline" onclick="restablecerHorariosBase()">Restablecer horarios base</button></div></div>
@@ -816,7 +833,7 @@
                     <span class="hint">El respaldo incluye todos los datos, también teléfonos: guárdalo en un lugar privado.</span></div>
                 <div class="input-group"><label>Estado del dispositivo</label><div id="cfgEstadoSistema"></div>
                     <div class="cfg-chips"><button type="button" class="btn-outline" onclick="actualizarApp()">Buscar actualización de la app</button><button type="button" class="btn-outline" onclick="closeModal('modalConfig');abrirAyuda()">¿Cómo usar?</button></div></div>
-                <div class="input-group"><label>Enlace de WhatsApp</label><select id="cfgWaModo" onchange="guardarConfig(1)"><option value="auto">Automático (según dispositivo)</option><option value="web">WhatsApp Web (PC)</option><option value="app">App Móvil</option></select></div>
+                <div class="input-group"><label for="cfgWaModo">Enlace de WhatsApp</label><select id="cfgWaModo" onchange="guardarConfig(1)"><option value="auto">Automático (según dispositivo)</option><option value="web">WhatsApp Web (PC)</option><option value="app">App Móvil</option></select></div>
             </div>
         </details>
 
@@ -826,29 +843,29 @@
     </div>
 </div>
 
-<div id="modalExcepciones" class="modal"><div class="modal-content">
+<div id="modalExcepciones" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="exTitulo" tabindex="-1">
         <h2 class="module-title" id="exTitulo">Excepciones</h2>
         <div id="listaExcepciones"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
-            <div class="input-group"><label>Desde</label><input type="date" id="exDesde"></div>
-            <div class="input-group"><label>Hasta</label><input type="date" id="exHasta"></div>
+            <div class="input-group"><label for="exDesde">Desde</label><input type="date" id="exDesde"></div>
+            <div class="input-group"><label for="exHasta">Hasta</label><input type="date" id="exHasta"></div>
         </div>
-        <div class="input-group"><label>Motivo</label><input type="text" id="exMotivo" placeholder="Ej: Visita del Superintendente"></div>
+        <div class="input-group"><label for="exMotivo">Motivo</label><input type="text" id="exMotivo" placeholder="Ej: Visita del Superintendente"></div>
         <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalExcepciones')">Cerrar</button><button type="button" class="btn-primary" onclick="agregarExcepcion()">Agregar</button></div>
     </div></div>
 
-<div id="modalResumen" class="modal"><div class="modal-content">
-        <h2 class="module-title">Copiar resumen semanal</h2>
+<div id="modalResumen" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalResumen-titulo" tabindex="-1">
+        <h2 class="module-title" id="modalResumen-titulo">Copiar resumen semanal</h2>
         <p class="hint" style="margin:-8px 0 16px">Elige la semana para copiarla en formato WhatsApp:</p>
         <div id="opcionesResumen" class="download-options"></div>
         <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalResumen')">Cancelar</button></div>
     </div></div>
 
-<div id="modalDialogo" class="modal" style="z-index:3000"><div class="modal-content no-zoom dlg"><h2 class="module-title" id="dlgTitulo">Confirmar</h2><p id="dlgMsg" class="dlg-msg"></p><div class="modal-footer" id="dlgBtns"></div></div></div>
+<div id="modalDialogo" class="modal" style="z-index:3000"><div class="modal-content no-zoom dlg" role="alertdialog" aria-describedby="dlgMsg" aria-modal="true" aria-labelledby="dlgTitulo" tabindex="-1"><h2 class="module-title" id="dlgTitulo">Confirmar</h2><p id="dlgMsg" class="dlg-msg"></p><div class="modal-footer" id="dlgBtns"></div></div></div>
 
 <div id="modalDescarga" class="modal">
-    <div class="modal-content">
-        <h2 class="module-title">Descargar imagen</h2>
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalDescarga-titulo" tabindex="-1">
+        <h2 class="module-title" id="modalDescarga-titulo">Descargar imagen</h2>
         <p style="font-size:.9rem; color: var(--text-sub); margin: -8px 0 16px; font-weight: 500;">Elige qué parte de la agenda quieres guardar:</p>
         <div id="opcionesDescarga" class="download-options"></div>
         <div id="prevBox" class="prev-box hidden"><p class="hint" id="prevEtq"></p><img id="prevImg" alt="Vista previa"><div style="margin-top:12px"><button type="button" class="btn-primary" id="prevBtn">Descargar imagen</button></div></div>
@@ -856,89 +873,127 @@
     </div>
 </div>
 
-<div id="modalSelector" class="modal"><div class="modal-content">
+<div id="modalSelector" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="selTitulo" tabindex="-1">
         <h2 class="module-title" id="selTitulo">Cambiar conductor</h2>
-        <input type="search" id="selBusca" placeholder="Buscar conductor (tolera errores de escritura)..." oninput="dbn('bs',renderSelector)" style="margin-bottom:12px">
+        <input aria-label="Buscar conductor (tolera errores de escritura)" type="search" id="selBusca" placeholder="Buscar conductor (tolera errores de escritura)..." oninput="dbn('bs',renderSelector)" style="margin-bottom:12px">
         <div id="selLista"></div>
         <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalSelector')">Cerrar</button></div>
     </div></div>
 
-<div id="modalBuscar" class="modal"><div class="modal-content">
-        <h2 class="module-title">Búsqueda global</h2>
-        <input type="search" id="gsInput" placeholder="Conductores, territorios, asignaciones..." oninput="dbn('bg',buscarGlobal)">
+<div id="modalBuscar" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalBuscar-titulo" tabindex="-1">
+        <h2 class="module-title" id="modalBuscar-titulo">Búsqueda global</h2>
+        <input aria-label="Conductores, territorios, asignaciones" type="search" id="gsInput" placeholder="Conductores, territorios, asignaciones..." oninput="dbn('bg',buscarGlobal)">
         <div id="gsRes" style="margin-top:8px"></div>
         <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalBuscar')">Cerrar</button></div>
     </div></div>
 
 
-<div id="modalExhPart" class="modal"><div class="modal-content">
+<div id="modalExhPart" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="epTitulo" tabindex="-1">
     <h2 class="module-title" id="epTitulo">Nuevo participante</h2>
     <form id="formExhPart" onsubmit="exhGuardarPart(event)">
         <input type="hidden" id="epIdx" value="-1">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-            <div class="input-group"><label>Nombre</label><input type="text" id="epNombre" oninput="vincRefrescarBanner('P')" required></div>
-            <div class="input-group"><label>Apellido</label><input type="text" id="epApellido" oninput="vincRefrescarBanner('P')" required></div>
+            <div class="input-group"><label for="epNombre">Nombre</label><input type="text" id="epNombre" oninput="vincRefrescarBanner('P')" required></div>
+            <div class="input-group"><label for="epApellido">Apellido</label><input type="text" id="epApellido" oninput="vincRefrescarBanner('P')" required></div>
         </div>
-        <div class="input-group"><label>Teléfono</label><input type="tel" id="epTel" value="+58 " required oninput="vincRefrescarBanner('P')" onblur="this.value=limpiarTelefono(this.value)||'+58 '"></div>
+        <div class="input-group"><label for="epTel">Teléfono</label><input type="tel" id="epTel" value="+58 " required oninput="vincRefrescarBanner('P')" onblur="this.value=limpiarTelefono(this.value)||'+58 '"></div>
         <div id="vincBannerP" class="vinc-banner hidden" role="status"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-            <div class="input-group"><label>Género</label><select id="epGenero"><option value="M">Hermano (M)</option><option value="F">Hermana (F)</option></select></div>
-            <div class="input-group"><label>Estado</label><select id="epEstado"><option value="activo">Activo</option><option value="pausa">En Pausa</option></select></div>
+            <div class="input-group"><label for="epGenero">Género</label><select id="epGenero"><option value="M">Hermano (M)</option><option value="F">Hermana (F)</option></select></div>
+            <div class="input-group"><label for="epEstado">Estado</label><select id="epEstado"><option value="activo">Activo</option><option value="pausa">En Pausa</option></select></div>
         </div>
-        <div class="input-group"><label>Disponibilidad semanal</label><div id="epDisp" class="day-row-container"></div></div>
+        <div class="input-group"><label>Disponibilidad semanal</label><div id="epDisp" role="group" aria-label="Disponibilidad semanal" class="day-row-container"></div></div>
         <div class="input-group"><label>Fechas específicas disponibles</label>
-            <div style="display:flex;gap:8px"><input type="date" id="epFechaDisp"><button type="button" class="btn-outline" onclick="exhAddFecha('extra')">Añadir</button></div>
+            <div style="display:flex;gap:8px"><input type="date" id="epFechaDisp" aria-label="Fecha disponible"><button type="button" class="btn-outline" onclick="exhAddFecha('extra')">Añadir</button></div>
             <div class="exh-chips" id="epChipsDisp"></div></div>
         <div class="input-group"><label>Fechas específicas NO disponibles</label>
-            <div style="display:flex;gap:8px"><input type="date" id="epFechaNo"><button type="button" class="btn-outline" onclick="exhAddFecha('no')">Añadir</button></div>
+            <div style="display:flex;gap:8px"><input type="date" id="epFechaNo" aria-label="Fecha no disponible"><button type="button" class="btn-outline" onclick="exhAddFecha('no')">Añadir</button></div>
             <div class="exh-chips" id="epChipsNo"></div></div>
         <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalExhPart')">Cancelar</button><button type="submit" class="btn-primary">Guardar</button></div>
     </form>
 </div></div>
 
-<div id="modalExhLug" class="modal"><div class="modal-content">
+<div id="modalExhLug" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="elTitulo" tabindex="-1">
     <h2 class="module-title" id="elTitulo">Nuevo lugar</h2>
     <form id="formExhLug" onsubmit="exhGuardarLug(event)">
         <input type="hidden" id="elIdx" value="-1">
-        <div class="input-group"><label>Nombre del lugar</label><input type="text" id="elNombre" placeholder="Ej: La Recta" required></div>
+        <div class="input-group"><label for="elNombre">Nombre del lugar</label><input type="text" id="elNombre" placeholder="Ej: La Recta" required></div>
         <p class="hint" style="margin:0 0 14px">Cada punto funciona siempre con 1 exhibidor por turno (con 3 participantes).</p>
-        <div class="input-group"><label>Días y horarios permitidos</label><div id="elDias" class="day-row-container"></div></div>
+        <div class="input-group"><label>Días y horarios permitidos</label><div id="elDias" role="group" aria-label="Días y horarios permitidos" class="day-row-container"></div></div>
         <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalExhLug')">Cancelar</button><button type="submit" class="btn-primary">Guardar</button></div>
     </form>
 </div></div>
 
-<div id="modalExhSel" class="modal"><div class="modal-content">
+<div id="modalExhSel" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="exhSelTitulo" tabindex="-1">
     <h2 class="module-title" id="exhSelTitulo">Seleccionar</h2>
     <p class="hint" id="exhSelSub" style="margin:-8px 0 12px"></p>
-    <input type="search" id="exhSelBusca" placeholder="Buscar..." oninput="dbn('bes',exhRenderSel)" style="margin-bottom:12px">
+    <input aria-label="Buscar" type="search" id="exhSelBusca" placeholder="Buscar..." oninput="dbn('bes',exhRenderSel)" style="margin-bottom:12px">
     <div id="exhSelLista"></div>
     <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalExhSel')">Cerrar</button></div>
 </div></div>
 
-<div id="modalExhDescarga" class="modal"><div class="modal-content">
-    <h2 class="module-title">Descargar imagen</h2>
+<div id="modalExhDescarga" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalExhDescarga-titulo" tabindex="-1">
+    <h2 class="module-title" id="modalExhDescarga-titulo">Descargar imagen</h2>
     <p style="font-size:.9rem;color:var(--text-sub);margin:-8px 0 16px;font-weight:500">Elige qué parte de la agenda quieres guardar:</p>
     <div id="exhOpcDescarga" class="download-options"></div>
     <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalExhDescarga')">Cancelar</button></div>
 </div></div>
 
-<div id="modalExhResumen" class="modal"><div class="modal-content">
-    <h2 class="module-title">Copiar resumen semanal</h2>
+<div id="modalExhResumen" class="modal"><div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalExhResumen-titulo" tabindex="-1">
+    <h2 class="module-title" id="modalExhResumen-titulo">Copiar resumen semanal</h2>
     <p class="hint" style="margin:-8px 0 16px">Elige la semana para copiarla en formato WhatsApp:</p>
     <div id="exhOpcResumen" class="download-options"></div>
     <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalExhResumen')">Cancelar</button></div>
 </div></div>
 
 <div id="modalHistorial" class="modal">
-    <div class="modal-content">
-        <h2 class="module-title">Historial Guardado</h2>
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalHistorial-titulo" tabindex="-1">
+        <h2 class="module-title" id="modalHistorial-titulo">Historial Guardado</h2>
         <div id="listaHistorial"></div>
-        <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modalHistorial')">Cerrar</button></div>
+        <div class="modal-footer"><button type="button" class="btn-outline" onclick="closeModal('modalHistorial')">Cerrar</button></div>
     </div>
 </div>
 
 
-<script src="./supabase.js?v=2"></script>
-<script src="./app.js?v=2"></script>
+<script src="./supabase.js?v=2026.12.14"></script>
+<script src="./app.js?v=2026.12.14"></script>
+<script>
+(function () {
+    var tabs = document.querySelectorAll('.tab-btn');
+    function marcar() {
+        tabs.forEach(function (b) {
+            if (b.classList.contains('active')) b.setAttribute('aria-current', 'page');
+            else b.removeAttribute('aria-current');
+        });
+    }
+    var obs = new MutationObserver(marcar);
+    tabs.forEach(function (b) { obs.observe(b, { attributes: true, attributeFilter: ['class'] }); });
+    marcar();
+
+    function etiquetar(tabla) {
+        var nombres = Array.prototype.map.call(tabla.querySelectorAll('thead tr:last-child th'), function (th) { return th.textContent.trim(); });
+        Array.prototype.forEach.call(tabla.tBodies, function (cuerpo) {
+            var ocupadas = [];
+            Array.prototype.forEach.call(cuerpo.rows, function (fila) {
+                var col = 0;
+                Array.prototype.forEach.call(fila.cells, function (td) {
+                    while (ocupadas[col] > 0) { ocupadas[col]--; col++; }
+                    if (nombres[col] && td.colSpan === 1 && !td.hasAttribute('data-label')) td.setAttribute('data-label', nombres[col]);
+                    for (var i = 0; i < td.colSpan; i++, col++) ocupadas[col] = td.rowSpan - 1;
+                });
+                for (; col < ocupadas.length; col++) if (ocupadas[col] > 0) ocupadas[col]--;
+            });
+        });
+    }
+    ['tablaCuerpoAgenda', 'exhSemanas'].forEach(function (id) {
+        var el = document.getElementById(id);
+        function aplicar() {
+            (id === 'exhSemanas' ? el.querySelectorAll('table') : [el.closest('table')]).forEach(etiquetar);
+        }
+        new MutationObserver(aplicar).observe(el, { childList: true, subtree: true });
+        aplicar();
+    });
+})();
+</script>
 </body>
 </html>
