@@ -15,48 +15,25 @@
  * que envía el botón "Actualizar app" de la configuración.
  * ========================================================================== */
 
-const VERSION = '2026.12.14';
+const VERSION = '2026.11.25';
 const PREFIJO_CACHE = 'territorios-vdm-';
 const CACHE = PREFIJO_CACHE + VERSION;
 
 const BASE = new URL('./', self.location.href).href;          // carpeta donde está sw.js
-const V = '?v=' + VERSION;
-const INICIO = BASE + 'index.html';
-const NUCLEO = ['index.html', 'styles.css' + V, 'supabase.js' + V, 'app.js' + V].map(p => BASE + p);
-const OPCIONALES = [BASE + 'icono.png',
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-    'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'];
-// Solo estos archivos propios se interceptan
-const RUTAS = ['', 'index.html', 'styles.css', 'supabase.js', 'app.js', 'icono.png'].map(p => new URL(BASE + p).pathname);
+const NUCLEO = ['', 'index.html', 'styles.css', 'supabase.js', 'app.js', 'icono.png'].map(p => BASE + p);
 const HOSTS_CDN = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const ESPERA_RED_MS = 4000;                                     // si la red tarda más, se usa la copia guardada
 
-// Los archivos se guardan con su "?v=" para no mezclar versiones. './' e index.html son la misma copia.
-const claveDe = url => {
-    const u = new URL(url), v = u.searchParams.get('v');
-    const ruta = u.origin + u.pathname;
-    return ruta === BASE || ruta === INICIO ? INICIO : ruta + (v ? '?v=' + v : '');
-};
+// Clave de caché sin "?v=..." para que cada archivo tenga una sola copia
+const claveDe = url => { const u = new URL(url); return u.origin + u.pathname; };
 
-// La caché de esta versión solo admite su propio index.html y sus propios archivos
-async function esDeEstaVersion(url, resp) {
-    if (claveDe(url) === INICIO) return (await resp.clone().text()).includes('app.js' + V);
-    const v = new URL(url).searchParams.get('v');
-    return !v || v === VERSION;
-}
-
-/* ---------- Instalación: el núcleo completo o nada (si falla, sigue la versión anterior) ---------- */
+/* ---------- Instalación: guarda el núcleo (tolerante: un fallo no impide instalar) ---------- */
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
         const cache = await caches.open(CACHE);
-        await Promise.all(NUCLEO.map(async url => {
+        await Promise.allSettled(NUCLEO.map(async url => {
             const resp = await fetch(new Request(url, { cache: 'reload' }));
-            if (!resp.ok || !(await esDeEstaVersion(url, resp))) throw new Error('Publicación incompleta: ' + url);
-            await cache.put(claveDe(url), resp);
-        }));
-        await Promise.allSettled(OPCIONALES.map(async url => {
-            const resp = await fetch(new Request(url, { cache: 'reload' }));
-            if (resp.ok) await cache.put(url.startsWith(BASE) ? claveDe(url) : url, resp);
+            if (resp && resp.ok) await cache.put(claveDe(url), resp);
         }));
         await self.skipWaiting();
     })());
@@ -84,34 +61,33 @@ self.addEventListener('fetch', event => {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
     if (url.origin === self.location.origin) {
-        if (!RUTAS.includes(url.pathname)) return;               // solo los archivos estáticos de la app
-        event.respondWith(redPrimero(event, req));
+        if (!url.href.startsWith(BASE)) return;                  // fuera de la carpeta de la app
+        event.respondWith(redPrimero(req));
     } else if (HOSTS_CDN.includes(url.hostname)) {
         event.respondWith(cachePrimeroYRefresca(event, req));
     }
     // Supabase y demás dominios: el navegador los gestiona directamente
 });
 
-async function redPrimero(event, req) {
+async function redPrimero(req) {
     const cache = await caches.open(CACHE);
     const clave = claveDe(req.url);
-    let guardado = Promise.resolve();
+    const buscarCopia = async () =>
+        (await cache.match(clave)) ||
+        (req.mode === 'navigate' ? ((await cache.match(BASE + 'index.html')) || (await cache.match(BASE))) : undefined);
+
     // no-cache: revalida contra el servidor (evita servir archivos viejos de la caché HTTP del navegador)
     const red = fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(resp => {
-        if (resp.ok) {
-            const copia = resp.clone();
-            guardado = esDeEstaVersion(req.url, copia).then(si => si && cache.put(clave, copia)).catch(() => {});
-        }
+        if (resp && resp.ok) cache.put(clave, resp.clone());
         return resp;
     });
-    event.waitUntil(red.then(() => guardado).catch(() => {}));
     const limite = new Promise((_, rechazar) => setTimeout(() => rechazar(new Error('lento')), ESPERA_RED_MS));
     try {
-        const resp = await Promise.race([red, limite]);
-        if (resp.status >= 500) return (await cache.match(clave)) || resp;
-        return resp;
+        return await Promise.race([red, limite]);
     } catch (e) {
-        return (await cache.match(clave)) || red;                 // sin copia: esperar a la red
+        const copia = await buscarCopia();
+        if (copia) { red.catch(() => {}); return copia; }
+        return red;                                              // sin copia: esperar a la red (o fallar como siempre)
     }
 }
 
